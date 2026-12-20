@@ -1,0 +1,10 @@
+{
+  "venvPath":"..",
+  "stubPath":"../fnvenv/lib/python3.13/site-packages",
+  "extraPaths":[
+    "../fnvenv/lib/python3.13/site-packages",
+    "./lib"
+  ],
+  "reportMissingModuleSource":"none",
+  "reportMissingImports":"warning"
+}
