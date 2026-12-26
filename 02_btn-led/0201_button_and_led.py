@@ -86,3 +86,12 @@ btn.irq(trigger=Pin.IRQ_FALLING | Pin.IRQ_RISING, handler=set_btn_state_pressed)
 # - Control: Raspberry Pi Pico
 # - Output: LED
 ##############################################################################################
+
+##############################################################################################
+# Notes after deploying script to pico #
+# - Script works as excpected, but if I repeatedly press the button really fast, the toggle
+#   sequence changes, so pressing the button turns off the led and releasing it turns the led
+#   on.
+#   - Could this be because reapplying the interupts is actually interupted?
+#   - It seems programming an indefinite while loop to poll the button pin is more reliable,
+#     even though it would use more resources and significantly more power/electricity
