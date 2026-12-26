@@ -4,6 +4,8 @@
 # Description: 
 #   - Control external LED using a push button and de pi pico microcontroller
 #   - LED turns on when button is pressed and turns off when released
+#   - This script uses interupts to drive the led and should be more energy efficient
+#     compared to running an indefinite loop while polling the fisical button pin
 ##############################################################################################
 from machine import Pin
 import time
@@ -14,25 +16,54 @@ btn = Pin(13, Pin.IN) # in to receive 3.3v from 3.3v pin and 0v when button pres
 
 # from here I introduce a variable and interupts to skip polling of a phisical pin
 btn_pressed = False # set button status as not pressed
+led.value(0) # start program with led off
 
-# interupt handle function when button is pressed
-def set_btn_state_pressed():
-    global btn_pressed
-    btn_pressed = True
-    btn.irq(handler=None)
+# toggle led function based on status of button
+def toggle_led():
+    try:
+        global btn_pressed
 
-# main program loop
-try:
-    while True:
-        if btn_pressed:
-            led.value(1)
-        else:
+        if not btn_pressed:
             led.value(0)
-            btn_pressed = False
-            btn.irq(trigger=Pin.IRQ_FALLING, handler=set_btn_state_pressed())
-except:
-    pass
+        else:
+            led.value(1)
+    except:
+        pass
 
+    # reset interupt to trigger at button pin value change
+    btn.irq(trigger=Pin.IRQ_FALLING | Pin.IRQ_RISING, handler=set_btn_state_pressed)
+
+# interupt handle function when button is pressed or released
+def set_btn_state_pressed(pin):
+    try:
+        global btn_pressed
+
+        if not btn_pressed:
+            btn_pressed = True
+        else:
+            btn_pressed = False
+
+        # disable irq after changing variable
+        btn.irq(handler=None) 
+
+        # toggle led and reset irq after changing variable state and removing irq
+        toggle_led() 
+    except:
+        pass
+
+# first initialization of interupt to trigger trigger at button pin value change
+btn.irq(trigger=Pin.IRQ_FALLING | Pin.IRQ_RISING, handler=set_btn_state_pressed)
+
+
+# try:
+#     while True:
+#         if btn_pressed:
+#             led.value(1)
+#         else:
+#             led.value(0)
+#             btn_pressed = False
+# except:
+#     pass
 
 
 ##############################################################################################
